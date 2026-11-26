@@ -1,35 +1,122 @@
-<mxfile host="app.diagrams.net" modified="2026-11-21T00:00:00.000Z" agent="FilmPlatform" version="24.0.0">
-  <diagram id="soa-microservices" name="Use Case Diagram">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-11-26T15:00:00.000Z" agent="FilmPlatform-UML" version="24.0.0">
+  <diagram id="usecase-6-core-flows" name="Use Case Diagram - 4 Roles &amp; 6 Core Flows">
+    <mxGraphModel dx="1460" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="960" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="client_web" value="Web Client (React + Vite :5173)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="120" y="40" width="240" height="50" as="geometry" />
+
+        <!-- System Boundary -->
+        <mxCell id="sys_boundary" value="Film Photography Creative Space &amp; Analog Lab Platform (6 Core Flows — FPDP-8)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=2;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="250" y="30" width="900" height="890" as="geometry" />
         </mxCell>
-        <mxCell id="client_mobile" value="Mobile App (Flutter)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="440" y="40" width="240" height="50" as="geometry" />
+
+        <!-- 4 Actors matching SRS.md -->
+        <mxCell id="actor_customer" value="CUSTOMER&#xa;(Nhiếp ảnh gia)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="180" width="40" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="gateway" value="Nginx API Gateway (:4000)&#xa;Reverse Proxy | CORS | SOA Routing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="160" y="140" width="480" height="60" as="geometry" />
+
+        <mxCell id="actor_provider" value="PROVIDER&#xa;(Chủ Lab / Studio)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="540" width="40" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="svc_identity" value="Identity Service (:4001)&#xa;JWT | OAuth2 | 4-Role RBAC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="260" width="180" height="70" as="geometry" />
+
+        <mxCell id="actor_expert" value="EXPERT&#xa;(Chuyên gia Phim)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="260" width="40" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="svc_catalog" value="Catalog &amp; Booking Service (:4002)&#xa;Spaces | Gear | GiST Booking | VNPay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="250" y="260" width="210" height="70" as="geometry" />
+
+        <mxCell id="actor_admin" value="ADMIN&#xa;(Quản trị viên)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="620" width="40" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="svc_community" value="Community Service (:4003)&#xa;Posts | Workshops | Reviews" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="490" y="260" width="180" height="70" as="geometry" />
+
+        <!-- Flow 1: Auth & RBAC -->
+        <mxCell id="uc_auth" value="UC-01: Đăng ký / Đăng nhập&#xa;(JWT &amp; Google OAuth 2.0)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="570" y="75" width="240" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="svc_ai" value="AI Microservice (:8000)&#xa;FastAPI | Semantic Search | RAG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="700" y="260" width="190" height="70" as="geometry" />
+
+        <!-- Flow 2: Space & Catalog -->
+        <mxCell id="uc_browse_spaces" value="UC-02: Tìm kiếm &amp; Lọc Không gian&#xa;(Darkroom / Analog Studio / Lab)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;" vertex="1" parent="1">
+          <mxGeometry x="320" y="165" width="240" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="postgres" value="PostgreSQL 16 + pgvector + btree_gist (:5432)&#xa;Isolated Schemas: identity | catalog_booking | community | ai_vectors" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="120" y="400" width="440" height="80" as="geometry" />
+        <mxCell id="uc_ai_search" value="UC-02a: AI Semantic Space Search&#xa;&amp; Film Recipe RAG" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7c3aed;" vertex="1" parent="1">
+          <mxGeometry x="640" y="165" width="230" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="redis" value="Redis (:6379)&#xa;Cache &amp; SOA Event Bus" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="620" y="400" width="200" height="80" as="geometry" />
+
+        <!-- Flow 3: Atomic Multi-Resource Booking & Payment -->
+        <mxCell id="uc_booking" value="UC-03: Đặt chỗ Đa Tài nguyên Nguyên tử&#xa;(Space + Thiết bị + Gói dịch vụ)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="275" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_gist_check" value="UC-03a: Kiểm tra Chống Trùng Lịch&#xa;(PostgreSQL GiST Exclusion)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;" vertex="1" parent="1">
+          <mxGeometry x="650" y="255" width="230" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_vnpay" value="UC-03b: Thanh toán Trực tuyến&#xa;qua Cổng VNPay" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;" vertex="1" parent="1">
+          <mxGeometry x="650" y="325" width="230" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_cancel_booking" value="UC-04: Hủy Đơn &amp; Tự động Nhả&#xa;Phòng + Thiết bị (is_active=FALSE)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;" vertex="1" parent="1">
+          <mxGeometry x="320" y="385" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Flow 4: QR Session -->
+        <mxCell id="uc_qr_session" value="UC-05: Check-in / Check-out Phiên&#xa;Bằng Mã QR (ServiceSession)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="490" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Provider Management -->
+        <mxCell id="uc_manage_catalog" value="UC-06: Quản lý CreativeSpace,&#xa;Thiết bị, Vật tư &amp; ServicePackage" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;" vertex="1" parent="1">
+          <mxGeometry x="320" y="590" width="250" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_provider_dash" value="UC-07: Xem Dashboard Doanh thu&#xa;&amp; Tỷ lệ Lấp đầy Lab" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#059669;" vertex="1" parent="1">
+          <mxGeometry x="320" y="695" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Flow 5: Community, Expert Articles & Workshops -->
+        <mxCell id="uc_community" value="UC-08: Đăng Bài Cộng đồng Phim&#xa;&amp; Đánh giá Sau Buổi Chụp" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;" vertex="1" parent="1">
+          <mxGeometry x="650" y="430" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_expert_content" value="UC-09: Xuất bản Bài Chuyên gia,&#xa;Công thức Hóa chất &amp; Tổ chức Workshop" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7c3aed;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="265" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_join_workshop" value="UC-10: Đăng ký Tham gia Workshop&#xa;Nhiếp ảnh Phim" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;" vertex="1" parent="1">
+          <mxGeometry x="650" y="520" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Flow 6: Admin Governance -->
+        <mxCell id="uc_admin_verify" value="UC-11: Kiểm duyệt Hồ sơ Provider&#xa;&amp; Chuyên gia (EXPERT)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="850" y="610" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_admin_monitor" value="UC-12: Giám sát Giao dịch, Nội dung&#xa;&amp; Quản trị Hệ thống Toàn cục" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;" vertex="1" parent="1">
+          <mxGeometry x="850" y="710" width="260" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Actor Associations -->
+        <mxCell id="a_cust_1" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_cust_2" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_browse_spaces"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_cust_3" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_booking"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_cust_4" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_cancel_booking"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_cust_5" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_qr_session"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_cust_6" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_community"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_cust_7" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_customer" target="uc_join_workshop"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="a_prov_1" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_provider" target="uc_auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_prov_2" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_provider" target="uc_qr_session"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_prov_3" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_provider" target="uc_manage_catalog"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_prov_4" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_provider" target="uc_provider_dash"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="a_exp_1" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_expert" target="uc_auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_exp_2" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_expert" target="uc_expert_content"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_exp_3" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_expert" target="uc_community"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="a_adm_1" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_admin" target="uc_auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_adm_2" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_admin" target="uc_admin_verify"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a_adm_3" style="endArrow=none;html=1;strokeWidth=1.5;" edge="1" parent="1" source="actor_admin" target="uc_admin_monitor"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- <<include>> and <<extend>> relationships -->
+        <mxCell id="rel_extend_ai" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endSize=10;dashed=1;html=1;strokeColor=#7c3aed;" edge="1" parent="1" source="uc_ai_search" target="uc_browse_spaces">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_inc_gist" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endSize=10;dashed=1;html=1;strokeColor=#d97706;" edge="1" parent="1" source="uc_booking" target="uc_gist_check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_inc_vnpay" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endSize=10;dashed=1;html=1;strokeColor=#d97706;" edge="1" parent="1" source="uc_booking" target="uc_vnpay">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

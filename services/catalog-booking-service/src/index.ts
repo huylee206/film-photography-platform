@@ -1,5 +1,4 @@
 import express, { Request, Response } from "express";
-import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import { pool } from "./config/db";
@@ -10,7 +9,6 @@ const app = express();
 const PORT = Number(process.env.PORT || 4002);
 
 app.use(helmet());
-app.use(cors());
 app.use(express.json());
 
 const SEED_SPACES = [

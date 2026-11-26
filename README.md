@@ -8,7 +8,7 @@ Hệ thống gồm **8 Docker containers** giao tiếp qua mạng nội bộ `fi
 
 | Thành phần | Công nghệ | Cổng | Nhiệm vụ chính |
 | :--- | :--- | :--- | :--- |
-| **`api-gateway`** | Nginx 1.27 Alpine | `4000` | Cổng vào duy nhất, Reverse Proxy định tuyến `/api/v1/*`, CORS |
+| **`api-gateway`** | Nginx 1.27 Alpine | `4000` | Cổng vào duy nhất, Reverse Proxy định tuyến `/api/v1/*`, CORS tập trung |
 | **`identity-service`** | Node.js + Express + TS | `4001` | Đăng ký/Đăng nhập JWT, Google OAuth2, phân quyền 4 Roles (`FPDP-11`) |
 | **`catalog-booking-service`** | Node.js + Express + TS | `4002` | Quản lý Space/Thiết bị/Vật tư, Đặt chỗ chống trùng (`GiST`), QR Check-in, VNPay |
 | **`community-service`** | Node.js + Express + TS | `4003` | Cộng đồng phim, bài viết chuyên gia, Workshop, đánh giá & Dashboard |
@@ -29,7 +29,7 @@ docker compose up -d --build
 ## 3. Lộ trình triển khai (11 Phases)
 
 - [x] **Phase 0** – Khởi động monorepo SOA/Microservices, Docker Compose, CI/CD, Jira Git workflow (`FPDP-8`, `FPDP-9`, `FPDP-10`)
-- [x] **Phase 1** – SRS, ERD phân tách schema, Sơ đồ kiến trúc SOA Draw.io, OpenAPI 3.0 Spec
+- [x] **Phase 1** – SRS 6 Core Flows, Class Diagram SOLID/Patterns, Sơ đồ kiến trúc SOA Draw.io, OpenAPI 3.0 Spec (`FPDP-8`, `FPDP-9`)
 - [ ] **Phase 2** – Xác thực JWT + Google OAuth 2.0 & phân quyền 4 Roles (`FPDP-11` trên `identity-service`)
 - [ ] **Phase 3** – Quản lý `CreativeSpace`, `ReusableEquipment`, `ConsumableMaterial` (`catalog-booking-service`)
 - [ ] **Phase 4** – Đặt chỗ đa tài nguyên nguyên tử (`GiST`) & thanh toán VNPay (`catalog-booking-service`)

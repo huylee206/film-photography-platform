@@ -120,17 +120,38 @@ CREATE TABLE IF NOT EXISTS catalog_booking.bookings (
     ) WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN'))
 );
 
+-- Equipment reservation items: released automatically when booking is CANCELLED (is_active = FALSE)
 CREATE TABLE IF NOT EXISTS catalog_booking.booking_equipment_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     booking_id UUID NOT NULL REFERENCES catalog_booking.bookings(id) ON DELETE CASCADE,
     equipment_id UUID NOT NULL REFERENCES catalog_booking.reusable_equipment(id),
     time_slot TSTZRANGE NOT NULL,
     fee NUMERIC(12, 2) NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     EXCLUDE USING gist (
         equipment_id WITH =,
         time_slot WITH &&
-    )
+    ) WHERE (is_active = TRUE)
 );
+
+-- Trigger function to automatically release reserved equipment when booking status becomes CANCELLED
+CREATE OR REPLACE FUNCTION catalog_booking.release_equipment_on_cancel()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.status = 'CANCELLED' AND OLD.status <> 'CANCELLED' THEN
+        UPDATE catalog_booking.booking_equipment_items
+        SET is_active = FALSE
+        WHERE booking_id = NEW.id AND is_active = TRUE;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_release_equipment_on_cancel ON catalog_booking.bookings;
+CREATE TRIGGER trg_release_equipment_on_cancel
+AFTER UPDATE OF status ON catalog_booking.bookings
+FOR EACH ROW
+EXECUTE FUNCTION catalog_booking.release_equipment_on_cancel();
 
 CREATE TABLE IF NOT EXISTS catalog_booking.service_sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

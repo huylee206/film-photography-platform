@@ -1,5 +1,4 @@
 import express, { Request, Response } from "express";
-import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
@@ -12,7 +11,6 @@ const PORT = Number(process.env.PORT || 4001);
 const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || "change_me_access_secret_min_32_chars_2026";
 
 app.use(helmet());
-app.use(cors());
 app.use(express.json());
 
 export type UserRole = "CUSTOMER" | "PROVIDER" | "EXPERT" | "ADMIN";

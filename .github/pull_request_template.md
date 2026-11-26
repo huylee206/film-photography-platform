@@ -1,8 +1,8 @@
 ## 1. Liên kết thẻ Jira (Bắt buộc)
-* **Jira Issue**: `FPDP-XXX` *(Ví dụ: FPDP-8, FPDP-11)*
+* **Jira Issue**: `FPDP-XXX` *(Ví dụ: FPDP-8, FPDP-9, FPDP-11)*
 
 ## 2. Microservices / Thành phần chịu tác động
-- [ ] `api-gateway` (Nginx routing / CORS)
+- [ ] `api-gateway` (Nginx routing / Centralized CORS)
 - [ ] `services/identity-service` (Auth JWT/OAuth2 & RBAC)
 - [ ] `services/catalog-booking-service` (Spaces, Equipment, Booking, Payment)
 - [ ] `services/community-service` (Posts, Workshops, Reviews, Dashboard)

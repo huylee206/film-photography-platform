@@ -41,7 +41,10 @@ services:
     container_name: film-identity-service
     restart: unless-stopped
     env_file:
-      - .env.example
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
     environment:
       PORT: 4001
       SERVICE_NAME: identity-service
@@ -64,7 +67,10 @@ services:
     container_name: film-catalog-booking-service
     restart: unless-stopped
     env_file:
-      - .env.example
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
     environment:
       PORT: 4002
       SERVICE_NAME: catalog-booking-service
@@ -90,7 +96,10 @@ services:
     container_name: film-community-service
     restart: unless-stopped
     env_file:
-      - .env.example
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
     environment:
       PORT: 4003
       SERVICE_NAME: community-service
@@ -114,7 +123,10 @@ services:
     container_name: film-ai-service
     restart: unless-stopped
     env_file:
-      - .env.example
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
     environment:
       PORT: 8000
       DATABASE_URL: postgresql://${POSTGRES_USER:-film_admin}:${POSTGRES_PASSWORD:-film_secret_2026}@postgres:5432/${POSTGRES_DB:-film_platform}
