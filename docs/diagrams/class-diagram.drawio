@@ -1,0 +1,152 @@
+<mxfile host="app.diagrams.net" modified="2026-11-26T15:00:00.000Z" agent="FilmPlatform-UML" version="24.0.0">
+  <diagram id="class-diagram-solid-patterns" name="Class Diagram - SOLID &amp; Design Patterns">
+    <mxGraphModel dx="1480" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Class: User (Identity Bounded Context) -->
+        <mxCell id="cls_user" value="User (identity.users)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="250" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_attrs" value="+ id: UUID&#xa;+ email: string&#xa;- passwordHash: string&#xa;+ fullName: string&#xa;+ role: UserRole (CUSTOMER|PROVIDER|EXPERT|ADMIN)&#xa;+ isVerified: boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_user">
+          <mxGeometry y="28" width="250" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#6c8ebf;" vertex="1" parent="cls_user">
+          <mxGeometry y="134" width="250" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_methods" value="+ register(dto): User&#xa;+ authenticate(password): TokenPair&#xa;+ hasRole(roles: UserRole[]): boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_user">
+          <mxGeometry y="142" width="250" height="68" as="geometry" />
+        </mxCell>
+
+        <!-- Interface: IBookableComponent (Composite Pattern - SOLID OCP/ISP) -->
+        <mxCell id="cls_bookable" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&#xa;IBookableComponent (Composite Pattern)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="620" y="40" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_bookable_methods" value="+ getId(): UUID&#xa;+ calculatePrice(hours: number): decimal&#xa;+ checkAvailability(slot: TstzRange): boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_bookable">
+          <mxGeometry y="38" width="280" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Class: CreativeSpace -->
+        <mxCell id="cls_space" value="CreativeSpace" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="370" y="210" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_space_attrs" value="+ id: UUID&#xa;+ providerId: UUID&#xa;+ name: string&#xa;+ spaceType: DARKROOM|ANALOG_STUDIO|HYBRID_LAB&#xa;+ hourlyRate: decimal&#xa;+ lightingSpec: string&#xa;+ ventilationSpec: string" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_space">
+          <mxGeometry y="28" width="250" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_space_methods" value="+ calculatePrice(hours): decimal&#xa;+ checkAvailability(slot): boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_space">
+          <mxGeometry y="142" width="250" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Class: ReusableEquipment -->
+        <mxCell id="cls_equipment" value="ReusableEquipment (Leaf)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="660" y="210" width="240" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_equipment_attrs" value="+ id: UUID&#xa;+ spaceId: UUID&#xa;+ name: string&#xa;+ category: string&#xa;+ hourlyRentalFee: decimal&#xa;+ conditionStatus: string" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_equipment">
+          <mxGeometry y="28" width="240" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_equipment_methods" value="+ calculatePrice(hours): decimal&#xa;+ checkAvailability(slot): boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_equipment">
+          <mxGeometry y="124" width="240" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- Class: ServicePackage (Composite) -->
+        <mxCell id="cls_package" value="ServicePackage (Composite)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="950" y="210" width="250" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_package_attrs" value="+ id: UUID&#xa;+ name: string&#xa;+ bundlePrice: decimal&#xa;+ durationHours: int&#xa;- children: List&amp;lt;IBookableComponent&amp;gt;" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_package">
+          <mxGeometry y="28" width="250" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_package_methods" value="+ addComponent(c: IBookableComponent)&#xa;+ calculatePrice(hours): decimal&#xa;+ checkAvailability(slot): boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_package">
+          <mxGeometry y="114" width="250" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Class: Booking (State Pattern) -->
+        <mxCell id="cls_booking" value="Booking (State Pattern + GiST Lock)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="340" y="470" width="280" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_booking_attrs" value="+ id: UUID&#xa;+ customerId: UUID&#xa;+ spaceId: UUID&#xa;+ timeSlot: TstzRange&#xa;+ totalAmount: decimal&#xa;+ status: PENDING_PAYMENT|CONFIRMED|CHECKED_IN|COMPLETED|CANCELLED" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_booking">
+          <mxGeometry y="28" width="280" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_booking_methods" value="+ confirmPayment(): void&#xa;+ cancelAndReleaseEquipment(): void&#xa;+ startSession(): ServiceSession" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_booking">
+          <mxGeometry y="134" width="280" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Class: BookingEquipmentItem -->
+        <mxCell id="cls_booking_eq" value="BookingEquipmentItem" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="680" y="470" width="240" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_booking_eq_attrs" value="+ id: UUID&#xa;+ bookingId: UUID&#xa;+ equipmentId: UUID&#xa;+ timeSlot: TstzRange&#xa;+ fee: decimal&#xa;+ isActive: boolean (GiST WHERE is_active)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_booking_eq">
+          <mxGeometry y="28" width="240" height="117" as="geometry" />
+        </mxCell>
+
+        <!-- Class: ServiceSession -->
+        <mxCell id="cls_session" value="ServiceSession" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="730" width="250" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_session_attrs" value="+ id: UUID&#xa;+ bookingId: UUID&#xa;+ qrToken: string&#xa;+ checkedInAt: DateTime&#xa;+ checkedOutAt: DateTime" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_session">
+          <mxGeometry y="28" width="250" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_session_methods" value="+ checkInByQr(token): void&#xa;+ checkOut(notes): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_session">
+          <mxGeometry y="110" width="250" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Interface & Class: PaymentStrategy (Strategy Pattern) -->
+        <mxCell id="cls_pay_strategy" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&#xa;IPaymentStrategy (Strategy Pattern)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="980" y="470" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pay_strategy_m" value="+ createPaymentUrl(booking): string&#xa;+ verifyCallback(params): PaymentResult" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_pay_strategy">
+          <mxGeometry y="38" width="260" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_vnpay" value="VNPayPaymentStrategy" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="980" y="630" width="260" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_vnpay_attrs" value="- tmnCode: string&#xa;- hashSecret: string" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_vnpay">
+          <mxGeometry y="28" width="260" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_vnpay_m" value="+ createPaymentUrl(booking): string&#xa;+ verifyCallback(params): PaymentResult" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" vertex="1" parent="cls_vnpay">
+          <mxGeometry y="70" width="260" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- UML Relationships (Realization, Composition, Association) -->
+        <mxCell id="rel_impl_space" value="implements" style="endArrow=block;endFill=0;dashed=1;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_space" target="cls_bookable">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_impl_eq" value="implements" style="endArrow=block;endFill=0;dashed=1;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_equipment" target="cls_bookable">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_impl_pkg" value="implements" style="endArrow=block;endFill=0;dashed=1;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_package" target="cls_bookable">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_comp_pkg" value="0..* contains" style="endArrow=diamondThin;endFill=1;endSize=12;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_bookable" target="cls_package">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel_user_space" value="1 owns 0..*" style="endArrow=open;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_user" target="cls_space">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_user_booking" value="1 places 0..*" style="endArrow=open;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_user" target="cls_booking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_space_booking" value="1 reserved in 0..*" style="endArrow=open;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_space" target="cls_booking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_booking_eq" value="1..* items" style="endArrow=diamondThin;endFill=1;endSize=12;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_booking_eq" target="cls_booking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_eq_item" value="1" style="endArrow=open;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_booking_eq" target="cls_equipment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_booking_session" value="1..1" style="endArrow=diamondThin;endFill=1;endSize=12;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_session" target="cls_booking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_booking_pay" value="uses" style="endArrow=open;dashed=1;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_booking" target="cls_pay_strategy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_vnpay_impl" value="implements" style="endArrow=block;endFill=0;dashed=1;html=1;strokeWidth=1.5;" edge="1" parent="1" source="cls_vnpay" target="cls_pay_strategy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
