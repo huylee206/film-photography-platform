@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { AuthUser } from "./services/authApi";
 import { AuthPanel } from "./components/AuthPanel";
 import { CatalogManager } from "./components/CatalogManager";
-import { AuthUser } from "./services/authApi";
 import {
   catalogApi,
   ConsumableMaterial,
@@ -9,6 +9,7 @@ import {
   CreativeSpaceDetail,
 } from "./services/catalogApi";
 import { BookingSection } from "./components/BookingSection";
+import { PaymentSessionPanel } from "./components/PaymentSessionPanel";
 import CommunityHub from "./components/CommunityHub";
 import WorkshopList from "./components/WorkshopList";
 import ProviderDashboard from "./components/ProviderDashboard";
@@ -17,7 +18,7 @@ import AiAssistantPanel from "./components/AiAssistantPanel";
 const MICROSERVICES = [
   { name: "API Gateway (Nginx)", port: ":4000", status: "Active" },
   { name: "Identity Service", port: ":4001", status: "Active" },
-  { name: "Catalog & Booking Service", port: ":4002", status: "Active" },
+  { name: "Catalog & Booking", port: ":4002", status: "Active" },
   { name: "Community Service", port: ":4003", status: "Active" },
   { name: "AI Service (FastAPI)", port: ":8000", status: "Active" },
 ];
@@ -30,46 +31,40 @@ export default function App() {
     user: null,
     accessToken: "",
   });
-
   const [spaces, setSpaces] = useState<CreativeSpace[]>([]);
   const [consumables, setConsumables] = useState<ConsumableMaterial[]>([]);
   const [selectedDetail, setSelectedDetail] = useState<CreativeSpaceDetail | null>(null);
+  const [loadingSpaces, setLoadingSpaces] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
+  // Bộ lọc tìm kiếm đa tiêu chí
   const [filterType, setFilterType] = useState<string>("ALL");
   const [searchText, setSearchText] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<string>("");
   const [minCapacity, setMinCapacity] = useState<string>("");
 
-  const [loadingSpaces, setLoadingSpaces] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  const canManageCatalog =
-    auth.user?.role === "PROVIDER" || auth.user?.role === "ADMIN";
-
   const triggerReload = useCallback(() => {
-    setReloadKey((prev) => prev + 1);
+    setReloadKey((k) => k + 1);
   }, []);
 
   useEffect(() => {
     setLoadingSpaces(true);
     catalogApi
       .listSpaces({
-        type: filterType,
-        q: searchText,
-        maxPrice,
-        minCapacity,
+        type: filterType === "ALL" ? undefined : filterType,
+        q: searchText.trim() || undefined,
+        maxPrice: maxPrice.trim() || undefined,
+        minCapacity: minCapacity.trim() || undefined,
       })
       .then((res) => setSpaces(res.data))
       .catch(() => setSpaces([]))
       .finally(() => setLoadingSpaces(false));
-  }, [filterType, searchText, maxPrice, minCapacity, reloadKey]);
 
-  useEffect(() => {
     catalogApi
       .listConsumables()
       .then((res) => setConsumables(res.data))
       .catch(() => setConsumables([]));
-  }, [reloadKey]);
+  }, [filterType, searchText, maxPrice, minCapacity, reloadKey]);
 
   async function handleInspectSpace(spaceId: string) {
     if (selectedDetail?.id === spaceId) {
@@ -86,15 +81,17 @@ export default function App() {
 
   async function handleDeleteSpace(spaceId: string) {
     if (!auth.accessToken) return;
-    if (!window.confirm("Bạn chắc chắn muốn ngừng kích hoạt không gian này?")) return;
     try {
       await catalogApi.deleteSpace(auth.accessToken, spaceId);
       if (selectedDetail?.id === spaceId) setSelectedDetail(null);
       triggerReload();
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Không thể xóa không gian");
+      alert(err instanceof Error ? err.message : "Không thể ngừng hoạt động không gian");
     }
   }
+
+  const canManageCatalog =
+    auth.user?.role === "PROVIDER" || auth.user?.role === "ADMIN";
 
   return (
     <div style={{ maxWidth: 1120, margin: "0 auto", padding: "32px 20px" }}>
@@ -103,7 +100,7 @@ export default function App() {
           Film Photography Creative Space & Analog Lab Platform
         </h1>
         <p style={{ margin: 0, color: "#94a3b8" }}>
-          Hệ sinh thái đặt phòng tối (Darkroom), studio phim chuyên dụng, thuê thiết bị & cộng đồng nhiếp ảnh phim.
+          Nền tảng quản lý không gian sáng tạo, phòng tối tráng rọi phim analog, cộng đồng & workshop
         </p>
       </header>
 
@@ -433,6 +430,13 @@ export default function App() {
             reloadKey={reloadKey}
             onBookingChanged={triggerReload}
           />
+
+          <PaymentSessionPanel
+            user={auth.user}
+            accessToken={auth.accessToken}
+            reloadKey={reloadKey}
+            onSessionChanged={triggerReload}
+          />
         </>
       )}
 
@@ -464,7 +468,7 @@ export default function App() {
 }
 
 const filterInputStyle = {
-  padding: "9px 12px",
+  padding: "8px 12px",
   borderRadius: 8,
   border: "1px solid #475569",
   background: "#0f172a",
