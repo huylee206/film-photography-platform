@@ -104,6 +104,16 @@ CREATE TABLE IF NOT EXISTS catalog_booking.service_packages (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS catalog_booking.service_package_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    package_id UUID NOT NULL REFERENCES catalog_booking.service_packages(id) ON DELETE CASCADE,
+    component_type VARCHAR(30) NOT NULL CHECK (component_type IN ('SPACE', 'EQUIPMENT', 'CONSUMABLE')),
+    component_id UUID NOT NULL,
+    quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (package_id, component_type, component_id)
+);
+
 -- Atomic Multi-Resource Booking with PostgreSQL GiST Exclusion Constraint
 CREATE TABLE IF NOT EXISTS catalog_booking.bookings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

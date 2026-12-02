@@ -10,6 +10,9 @@ import {
   authorizeRoles,
 } from "./middlewares/soa-auth.middleware";
 import { AuthenticatedRequest, SpaceType } from "./types/catalog.types";
+import { PackageRepository } from "./repositories/package.repository";
+import { PackageService } from "./services/package.service";
+import { createPackageRouter } from "./routes/package.routes";
 
 dotenv.config();
 
@@ -22,6 +25,8 @@ app.use(express.json());
 // Dependency Injection (SOLID DIP)
 const catalogRepo = new CatalogRepository();
 const catalogService = new CatalogService(catalogRepo);
+const packageRepo = new PackageRepository();
+const packageService = new PackageService(packageRepo, catalogRepo);
 
 const uuidSchema = z.string().uuid("ID phải đúng định dạng UUID");
 
@@ -394,7 +399,7 @@ app.delete(
   }
 );
 
-// ==================== 4. STARTER ENDPOINTS (Epic 3, 4, 5) ====================
+// ==================== 4. SERVICE PACKAGES (Composite Pattern - FPDP-14) ====================
 app.post("/api/v1/bookings", (req: Request, res: Response) => {
   res.status(201).json({
     service: "catalog-booking-service",
@@ -403,9 +408,7 @@ app.post("/api/v1/bookings", (req: Request, res: Response) => {
   });
 });
 
-app.get("/api/v1/packages", (_req: Request, res: Response) => {
-  res.json({ service: "catalog-booking-service", data: [] });
-});
+app.use("/api/v1/packages", createPackageRouter(packageService));
 
 app.post("/api/v1/sessions/check-in", (_req: Request, res: Response) => {
   res.json({ service: "catalog-booking-service", status: "QR_CHECKIN_READY" });
@@ -415,6 +418,14 @@ app.post("/api/v1/payments/vnpay-create", (_req: Request, res: Response) => {
   res.json({ service: "catalog-booking-service", gateway: "VNPAY_SANDBOX_READY" });
 });
 
-app.listen(PORT, () => {
-  console.log(`[catalog-booking-service] SOA Microservice listening on port ${PORT}`);
-});
+packageRepo
+  .ensureTableExists()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`[catalog-booking-service] SOA Microservice listening on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("[catalog-booking-service] Failed to initialize package schema:", err);
+    process.exit(1);
+  });
