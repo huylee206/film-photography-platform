@@ -4,7 +4,7 @@ import { AuthPanel } from "./components/AuthPanel";
 import { CatalogManager } from "./components/CatalogManager";
 import {
   catalogApi,
-  ConsumableItem,
+  ConsumableMaterial,
   CreativeSpace,
   CreativeSpaceDetail,
 } from "./services/catalogApi";
@@ -31,7 +31,7 @@ export default function App() {
     accessToken: "",
   });
   const [spaces, setSpaces] = useState<CreativeSpace[]>([]);
-  const [consumables, setConsumables] = useState<ConsumableItem[]>([]);
+  const [consumables, setConsumables] = useState<ConsumableMaterial[]>([]);
   const [selectedDetail, setSelectedDetail] = useState<CreativeSpaceDetail | null>(null);
   const [loadingSpaces, setLoadingSpaces] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -51,9 +51,9 @@ export default function App() {
     catalogApi
       .listSpaces({
         type: filterType === "ALL" ? undefined : filterType,
-        search: searchText.trim() || undefined,
-        maxPrice: maxPrice ? Number(maxPrice) : undefined,
-        minCapacity: minCapacity ? Number(minCapacity) : undefined,
+        q: searchText.trim() || undefined,
+        maxPrice: maxPrice.trim() || undefined,
+        minCapacity: minCapacity.trim() || undefined,
       })
       .then((res) => setSpaces(res.data))
       .catch(() => setSpaces([]))
