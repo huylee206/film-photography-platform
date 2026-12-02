@@ -6,13 +6,15 @@ import { BookingRepository } from "../repositories/booking.repository";
 import { PaymentRecord, PaymentRepository } from "../repositories/payment.repository";
 import { AuthUserPayload } from "../types/catalog.types";
 import { AppError } from "./catalog.service";
+import { ISessionProvisioner } from "./session.service";
 
 export class PaymentService {
   constructor(
     private readonly paymentRepo: PaymentRepository,
     private readonly bookingRepo: BookingRepository,
     private readonly paymentStrategy: IPaymentStrategy,
-    private readonly eventPublisher: IEventPublisher
+    private readonly eventPublisher: IEventPublisher,
+    private readonly sessionProvisioner?: ISessionProvisioner
   ) {}
 
   private formatPayment(p: PaymentRecord) {
@@ -82,7 +84,6 @@ export class PaymentService {
       throw new AppError(404, `Không tìm thấy giao dịch mã ${verification.transactionRef}`);
     }
 
-    // Chống xử lý trùng lặp (Idempotency) khi VNPay gọi cả Return URL lẫn IPN
     if (existing.status === "SUCCEEDED") {
       return {
         alreadyProcessed: true,
@@ -133,8 +134,16 @@ export class PaymentService {
       const pubPayment = await this.eventPublisher.publish("payment.succeeded", eventPayload);
       if (pubPayment) eventsPublished.push("payment.succeeded");
 
+      let qrToken: string | undefined;
       if (bookingConfirmed) {
-        const pubBooking = await this.eventPublisher.publish("booking.confirmed", eventPayload);
+        if (this.sessionProvisioner) {
+          const createdSession = await this.sessionProvisioner.ensureSessionForBooking(booking.id);
+          qrToken = createdSession.qrToken;
+        }
+        const pubBooking = await this.eventPublisher.publish("booking.confirmed", {
+          ...eventPayload,
+          qrToken,
+        });
         if (pubBooking) eventsPublished.push("booking.confirmed");
       }
 
@@ -142,6 +151,7 @@ export class PaymentService {
         alreadyProcessed: false,
         payment: this.formatPayment(payment),
         bookingStatus: bookingConfirmed ? "CONFIRMED" : booking.status,
+        qrToken,
         eventsPublished,
       };
     }

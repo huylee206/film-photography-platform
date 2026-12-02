@@ -21,6 +21,9 @@ import { RedisEventPublisher } from "./events/redis-event.publisher";
 import { PaymentRepository } from "./repositories/payment.repository";
 import { PaymentService } from "./services/payment.service";
 import { createPaymentRouter } from "./routes/payment.routes";
+import { SessionRepository } from "./repositories/session.repository";
+import { SessionService } from "./services/session.service";
+import { createSessionRouter } from "./routes/session.routes";
 
 dotenv.config();
 
@@ -40,11 +43,14 @@ const bookingService = new BookingService(bookingRepo, catalogRepo, packageRepo)
 const paymentRepo = new PaymentRepository();
 const paymentStrategy = new VNPayPaymentStrategy();
 const eventPublisher = new RedisEventPublisher();
+const sessionRepo = new SessionRepository();
+const sessionService = new SessionService(sessionRepo, bookingRepo, eventPublisher);
 const paymentService = new PaymentService(
   paymentRepo,
   bookingRepo,
   paymentStrategy,
-  eventPublisher
+  eventPublisher,
+  sessionService
 );
 
 const uuidSchema = z.string().uuid("ID phải đúng định dạng UUID");
@@ -424,14 +430,13 @@ app.use("/api/v1/packages", createPackageRouter(packageService));
 // ==================== 5. ATOMIC BOOKINGS (GiST + State Pattern - FPDP-15) ====================
 app.use("/api/v1/bookings", createBookingRouter(bookingService));
 
-app.post("/api/v1/sessions/check-in", (_req: Request, res: Response) => {
-  res.json({ service: "catalog-booking-service", status: "QR_CHECKIN_READY" });
-});
-
 // ==================== 6. PAYMENTS (Strategy Pattern + Redis EventBus - FPDP-17) ====================
 app.use("/api/v1/payments", createPaymentRouter(paymentService));
 
-Promise.all([packageRepo.ensureTableExists(), bookingRepo.ensureTableExists()])
+// ==================== 7. SERVICE SESSIONS & QR CHECK-IN/OUT (FPDP-18) ====================
+app.use("/api/v1/sessions", createSessionRouter(sessionService));
+
+Promise.all([packageRepo.ensureTableExists(), bookingRepo.ensureTableExists(), sessionRepo.ensureTableExists()])
   .then(() => {
     app.listen(PORT, () => {
       console.log(`[catalog-booking-service] SOA Microservice listening on port ${PORT}`);
