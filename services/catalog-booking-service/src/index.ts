@@ -16,6 +16,11 @@ import { createPackageRouter } from "./routes/package.routes";
 import { BookingRepository } from "./repositories/booking.repository";
 import { BookingService } from "./services/booking.service";
 import { createBookingRouter } from "./routes/booking.routes";
+import { VNPayPaymentStrategy } from "./domain/payment.strategy";
+import { RedisEventPublisher } from "./events/redis-event.publisher";
+import { PaymentRepository } from "./repositories/payment.repository";
+import { PaymentService } from "./services/payment.service";
+import { createPaymentRouter } from "./routes/payment.routes";
 
 dotenv.config();
 
@@ -32,6 +37,15 @@ const packageRepo = new PackageRepository();
 const packageService = new PackageService(packageRepo, catalogRepo);
 const bookingRepo = new BookingRepository();
 const bookingService = new BookingService(bookingRepo, catalogRepo, packageRepo);
+const paymentRepo = new PaymentRepository();
+const paymentStrategy = new VNPayPaymentStrategy();
+const eventPublisher = new RedisEventPublisher();
+const paymentService = new PaymentService(
+  paymentRepo,
+  bookingRepo,
+  paymentStrategy,
+  eventPublisher
+);
 
 const uuidSchema = z.string().uuid("ID phải đúng định dạng UUID");
 
@@ -414,9 +428,8 @@ app.post("/api/v1/sessions/check-in", (_req: Request, res: Response) => {
   res.json({ service: "catalog-booking-service", status: "QR_CHECKIN_READY" });
 });
 
-app.post("/api/v1/payments/vnpay-create", (_req: Request, res: Response) => {
-  res.json({ service: "catalog-booking-service", gateway: "VNPAY_SANDBOX_READY" });
-});
+// ==================== 6. PAYMENTS (Strategy Pattern + Redis EventBus - FPDP-17) ====================
+app.use("/api/v1/payments", createPaymentRouter(paymentService));
 
 Promise.all([packageRepo.ensureTableExists(), bookingRepo.ensureTableExists()])
   .then(() => {
