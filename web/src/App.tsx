@@ -10,6 +10,7 @@ import {
 } from "./services/catalogApi";
 import { BookingSection } from "./components/BookingSection";
 import { PaymentSessionPanel } from "./components/PaymentSessionPanel";
+import AiAssistantPanel from "./components/AiAssistantPanel";
 import CommunityHub from "./components/CommunityHub";
 import WorkshopList from "./components/WorkshopList";
 import ProviderDashboard from "./components/ProviderDashboard";
@@ -22,7 +23,7 @@ const MICROSERVICES = [
   { name: "AI Service (FastAPI)", port: ":8000", status: "Active" },
 ];
 
-type MainTab = "CATALOG" | "COMMUNITY" | "WORKSHOPS" | "DASHBOARD";
+type MainTab = "CATALOG" | "AI_ASSISTANT" | "COMMUNITY" | "WORKSHOPS" | "DASHBOARD";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<MainTab>("CATALOG");
@@ -99,7 +100,7 @@ export default function App() {
           Film Photography Creative Space & Analog Lab Platform
         </h1>
         <p style={{ margin: 0, color: "#94a3b8" }}>
-          Nền tảng quản lý không gian sáng tạo, phòng tối tráng rọi phim analog, cộng đồng & workshop
+          Nền tảng quản lý không gian sáng tạo, phòng tối tráng rọi phim analog, trợ lý AI, cộng đồng & workshop
         </p>
       </header>
 
@@ -108,6 +109,7 @@ export default function App() {
       <nav style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>
         {[
           { id: "CATALOG", label: "Không gian, Vật tư & Đặt lịch" },
+          { id: "AI_ASSISTANT", label: "AI Search & Công thức Phim" },
           { id: "COMMUNITY", label: "Cộng đồng & Đánh giá" },
           { id: "WORKSHOPS", label: "Workshop Chuyên gia" },
           { id: "DASHBOARD", label: "Dashboard Doanh thu" },
@@ -436,6 +438,10 @@ export default function App() {
             onSessionChanged={triggerReload}
           />
         </>
+      )}
+
+      {activeTab === "AI_ASSISTANT" && (
+        <AiAssistantPanel accessToken={auth.accessToken} />
       )}
 
       {activeTab === "COMMUNITY" && (
