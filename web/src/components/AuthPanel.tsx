@@ -11,7 +11,11 @@ const ROLE_COLORS: Record<UserRole, { bg: string; text: string }> = {
   ADMIN: { bg: "#7f1d1d", text: "#fecaca" },
 };
 
-export function AuthPanel() {
+interface AuthPanelProps {
+  onAuthChange?: (state: { user: AuthUser | null; accessToken: string }) => void;
+}
+
+export function AuthPanel({ onAuthChange }: AuthPanelProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessToken, setAccessToken] = useState<string>("");
@@ -34,12 +38,14 @@ export function AuthPanel() {
       .then((res) => {
         setUser(res.user);
         setAccessToken(savedAccess);
+        onAuthChange?.({ user: res.user, accessToken: savedAccess });
       })
       .catch(() => {
         localStorage.removeItem(ACCESS_KEY);
         localStorage.removeItem(REFRESH_KEY);
+        onAuthChange?.({ user: null, accessToken: "" });
       });
-  }, []);
+  }, [onAuthChange]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -57,6 +63,7 @@ export function AuthPanel() {
       localStorage.setItem(REFRESH_KEY, res.refreshToken);
       setAccessToken(res.accessToken);
       setUser(res.user);
+      onAuthChange?.({ user: res.user, accessToken: res.accessToken });
       setPassword("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng nhập thất bại");
@@ -75,6 +82,7 @@ export function AuthPanel() {
     setUser(null);
     setAccessToken("");
     setRbacMessage(null);
+    onAuthChange?.({ user: null, accessToken: "" });
   }
 
   async function handleTestProvider() {
@@ -115,7 +123,7 @@ export function AuthPanel() {
           border: "1px solid #334155",
           borderRadius: 12,
           padding: 20,
-          marginBottom: 28,
+          marginBottom: 24,
         }}
       >
         <div
@@ -164,7 +172,7 @@ export function AuthPanel() {
           </button>
         </div>
 
-        <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
           <button
             onClick={handleTestProvider}
             style={{
@@ -221,14 +229,14 @@ export function AuthPanel() {
         border: "1px solid #334155",
         borderRadius: 12,
         padding: 20,
-        marginBottom: 28,
+        marginBottom: 24,
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
         <div>
           <strong style={{ fontSize: 16 }}>Xác thực tài khoản & Phân quyền (FPDP-11)</strong>
           <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 2 }}>
-            Kết nối trực tiếp `identity-service` qua Nginx API Gateway (`:4000`)
+            Đăng nhập vai trò `PROVIDER` để mở bảng quản lý Không gian, Thiết bị & Vật tư
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -289,7 +297,7 @@ export function AuthPanel() {
         <input
           type="email"
           required
-          placeholder="Email (VD: huy.photo@fpdp.vn)"
+          placeholder="Email (VD: lab.owner@fpdp.vn)"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           style={inputStyle}
