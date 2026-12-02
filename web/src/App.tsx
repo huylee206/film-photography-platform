@@ -12,6 +12,7 @@ import { BookingSection } from "./components/BookingSection";
 import CommunityHub from "./components/CommunityHub";
 import WorkshopList from "./components/WorkshopList";
 import ProviderDashboard from "./components/ProviderDashboard";
+import AiAssistantPanel from "./components/AiAssistantPanel";
 
 const MICROSERVICES = [
   { name: "API Gateway (Nginx)", port: ":4000", status: "Active" },
@@ -21,7 +22,7 @@ const MICROSERVICES = [
   { name: "AI Service (FastAPI)", port: ":8000", status: "Active" },
 ];
 
-type MainTab = "CATALOG" | "COMMUNITY" | "WORKSHOPS" | "DASHBOARD";
+type MainTab = "CATALOG" | "AI_ASSISTANT" | "COMMUNITY" | "WORKSHOPS" | "DASHBOARD";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<MainTab>("CATALOG");
@@ -111,6 +112,7 @@ export default function App() {
       <nav style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>
         {[
           { id: "CATALOG", label: "Không gian, Vật tư & Đặt lịch" },
+          { id: "AI_ASSISTANT", label: "AI Search & Công thức Phim" },
           { id: "COMMUNITY", label: "Cộng đồng & Đánh giá" },
           { id: "WORKSHOPS", label: "Workshop Chuyên gia" },
           { id: "DASHBOARD", label: "Dashboard Doanh thu" },
@@ -432,6 +434,10 @@ export default function App() {
             onBookingChanged={triggerReload}
           />
         </>
+      )}
+
+      {activeTab === "AI_ASSISTANT" && (
+        <AiAssistantPanel accessToken={auth.accessToken} />
       )}
 
       {activeTab === "COMMUNITY" && (
