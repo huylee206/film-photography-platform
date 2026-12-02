@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import { pool } from "./config/db";
+import communityRoutes from "./routes/community.routes";
 
 dotenv.config();
 
@@ -11,6 +12,21 @@ const PORT = Number(process.env.PORT || 4003);
 app.use(helmet());
 app.use(express.json());
 
+async function ensureCommunityTables(): Promise<void> {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS community.workshop_registrations (
+        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        workshop_id UUID NOT NULL REFERENCES community.workshops(id) ON DELETE CASCADE,
+        customer_id UUID NOT NULL,
+        registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (workshop_id, customer_id)
+      );
+    `);
+  } catch {
+    // Database might not be ready during isolated unit checks
+  }
+}
 app.get("/health", async (_req: Request, res: Response) => {
   let dbStatus = "disconnected";
   try {
@@ -29,6 +45,13 @@ app.get("/health", async (_req: Request, res: Response) => {
   });
 });
 
+app.use("/api/v1", communityRoutes);
+
+ensureCommunityTables().finally(() => {
+  app.listen(PORT, () => {
+    console.log(`[community-service] SOA Microservice listening on port ${PORT}`);
+  });
+});
 app.get("/api/v1/community/posts", (_req: Request, res: Response) => {
   res.json({ service: "community-service", data: [] });
 });
