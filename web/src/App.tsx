@@ -92,19 +92,6 @@ export default function App() {
   return (
     <div style={{ maxWidth: 1120, margin: "0 auto", padding: "32px 20px" }}>
       <header style={{ marginBottom: 24 }}>
-        <span
-          style={{
-            background: "#1e293b",
-            border: "1px solid #38bdf8",
-            color: "#38bdf8",
-            padding: "4px 12px",
-            borderRadius: 999,
-            fontSize: 12,
-            fontWeight: 700,
-          }}
-        >
-          SOA & MICROSERVICES ARCHITECTURE
-        </span>
         <h1 style={{ margin: "12px 0 8px", fontSize: 30 }}>
           Film Photography Creative Space & Analog Lab Platform
         </h1>
