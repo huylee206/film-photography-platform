@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AuthPanel } from "./components/AuthPanel";
 
 interface CreativeSpace {
   id: string;
@@ -70,7 +71,7 @@ export default function App() {
 
   return (
     <div style={{ maxWidth: 1120, margin: "0 auto", padding: "32px 20px" }}>
-      <header style={{ marginBottom: 28 }}>
+      <header style={{ marginBottom: 24 }}>
         <span
           style={{
             background: "#1e293b",
@@ -91,6 +92,8 @@ export default function App() {
           Hệ sinh thái đặt phòng tối (Darkroom), studio phim chuyên dụng, thuê thiết bị & cộng đồng nhiếp ảnh phim.
         </p>
       </header>
+
+      <AuthPanel />
 
       <section
         style={{
