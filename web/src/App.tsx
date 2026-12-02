@@ -10,10 +10,10 @@ import {
 } from "./services/catalogApi";
 import { BookingSection } from "./components/BookingSection";
 import { PaymentSessionPanel } from "./components/PaymentSessionPanel";
+import AiAssistantPanel from "./components/AiAssistantPanel";
 import CommunityHub from "./components/CommunityHub";
 import WorkshopList from "./components/WorkshopList";
 import ProviderDashboard from "./components/ProviderDashboard";
-import AiAssistantPanel from "./components/AiAssistantPanel";
 
 const MICROSERVICES = [
   { name: "API Gateway (Nginx)", port: ":4000", status: "Active" },
@@ -100,7 +100,7 @@ export default function App() {
           Film Photography Creative Space & Analog Lab Platform
         </h1>
         <p style={{ margin: 0, color: "#94a3b8" }}>
-          Nền tảng quản lý không gian sáng tạo, phòng tối tráng rọi phim analog, cộng đồng & workshop
+          Nền tảng quản lý không gian sáng tạo, phòng tối tráng rọi phim analog, trợ lý AI, cộng đồng & workshop
         </p>
       </header>
 
