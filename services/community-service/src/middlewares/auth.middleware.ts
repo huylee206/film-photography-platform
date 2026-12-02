@@ -15,6 +15,8 @@ export interface AuthenticatedRequest extends Request {
 
 const IDENTITY_SERVICE_URL =
   process.env.IDENTITY_SERVICE_URL || "http://identity-service:4001";
+const INTERNAL_SERVICE_KEY =
+  process.env.INTERNAL_SERVICE_KEY || "internal_soa_shared_secret_2026";
 const JWT_ACCESS_SECRET =
   process.env.JWT_ACCESS_SECRET || "change_me_access_secret_min_32_chars_2026";
 
@@ -34,7 +36,10 @@ export async function authenticate(
     // 1. SOA Service-to-Service Token Introspection
     const verifyRes = await fetch(`${IDENTITY_SERVICE_URL}/internal/verify-token`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-internal-key": INTERNAL_SERVICE_KEY,
+      },
       body: JSON.stringify({ token }),
     });
 

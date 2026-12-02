@@ -45,8 +45,8 @@ async function ensureCommunityTables(): Promise<void> {
         recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `);
-  } catch {
-    // Database might not be ready during isolated unit checks
+  } catch (err) {
+    console.warn("[community-service] Schema init warning:", (err as Error).message);
   }
 }
 
@@ -56,15 +56,15 @@ app.get("/health", async (_req: Request, res: Response) => {
     await pool.query("SELECT 1");
     dbStatus = "connected";
   } catch {
-    dbStatus = "unreachable";
+    dbStatus = "error";
   }
+
   res.json({
     service: "community-service",
-    domain: "Film Community, Expert Articles, Workshops, Reviews & Analytics",
+    status: "ok",
     port: PORT,
-    schema: "community",
     database: dbStatus,
-    timestamp: new Date().toISOString(),
+    schema: "community",
   });
 });
 
@@ -78,25 +78,3 @@ ensureCommunityTables()
       console.log(`[community-service] SOA Microservice listening on port ${PORT}`);
     });
   });
-app.get("/api/v1/community/posts", (_req: Request, res: Response) => {
-  res.json({ service: "community-service", data: [] });
-});
-
-app.get("/api/v1/workshops", (_req: Request, res: Response) => {
-  res.json({ service: "community-service", data: [] });
-});
-
-app.get("/api/v1/reviews", (_req: Request, res: Response) => {
-  res.json({ service: "community-service", data: [] });
-});
-
-app.get("/api/v1/dashboard/summary", (_req: Request, res: Response) => {
-  res.json({
-    service: "community-service",
-    metrics: { activeSpaces: 3, totalBookings: 0, monthlyRevenueVnd: 0 },
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`[community-service] SOA Microservice listening on port ${PORT}`);
-});

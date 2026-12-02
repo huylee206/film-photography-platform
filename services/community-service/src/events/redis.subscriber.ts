@@ -7,8 +7,26 @@ interface BookingEventPayload {
   providerId?: string;
   spaceId: string;
   spaceName?: string;
+  amount?: number;
   totalAmount?: number;
   occurredAt?: string;
+}
+
+interface EventEnvelope {
+  event?: string;
+  source?: string;
+  publishedAt?: string;
+  data?: BookingEventPayload;
+}
+
+function unwrapEvent(rawMessage: string): {
+  payload: BookingEventPayload;
+  publishedAt: string | null;
+} {
+  const parsed = JSON.parse(rawMessage) as EventEnvelope & BookingEventPayload;
+  const payload = parsed.data ?? parsed;
+  const publishedAt = payload.occurredAt ?? parsed.publishedAt ?? null;
+  return { payload, publishedAt };
 }
 
 export async function startRedisSubscriber(): Promise<void> {
@@ -25,7 +43,9 @@ export async function startRedisSubscriber(): Promise<void> {
 
     await subscriber.subscribe("booking.confirmed", async (rawMessage) => {
       try {
-        const event = JSON.parse(rawMessage) as BookingEventPayload;
+        const { payload: event, publishedAt } = unwrapEvent(rawMessage);
+        if (!event.customerId || !event.bookingId) return;
+
         await pool.query(
           `INSERT INTO community.notifications (user_id, title, message, event_type, reference_id)
            VALUES ($1, $2, $3, 'BOOKING_CONFIRMED', $4)`,
@@ -37,7 +57,8 @@ export async function startRedisSubscriber(): Promise<void> {
           ]
         );
 
-        if (event.totalAmount && event.totalAmount > 0) {
+        const revenueAmount = Number(event.totalAmount ?? event.amount ?? 0);
+        if (revenueAmount > 0 && event.spaceId) {
           await pool.query(
             `INSERT INTO community.revenue_ledger (booking_id, provider_id, space_id, amount, recorded_at)
              VALUES ($1, $2, $3, $4, COALESCE($5::timestamptz, NOW()))
@@ -46,8 +67,8 @@ export async function startRedisSubscriber(): Promise<void> {
               event.bookingId,
               event.providerId || "00000000-0000-0000-0000-000000000002",
               event.spaceId,
-              event.totalAmount,
-              event.occurredAt || null,
+              revenueAmount,
+              publishedAt,
             ]
           );
         }
@@ -56,9 +77,11 @@ export async function startRedisSubscriber(): Promise<void> {
       }
     });
 
-    await subscriber.subscribe("session.completed", async (rawMessage) => {
+    const handleCompleted = async (rawMessage: string) => {
       try {
-        const event = JSON.parse(rawMessage) as BookingEventPayload;
+        const { payload: event } = unwrapEvent(rawMessage);
+        if (!event.customerId || !event.bookingId) return;
+
         await pool.query(
           `INSERT INTO community.notifications (user_id, title, message, event_type, reference_id)
            VALUES ($1, $2, $3, 'REVIEW_INVITATION', $4)`,
@@ -70,10 +93,16 @@ export async function startRedisSubscriber(): Promise<void> {
           ]
         );
       } catch (err) {
-        console.error("[community-service][redis] Error handling session.completed:", err);
+        console.error("[community-service][redis] Error handling booking.completed:", err);
       }
-    });
+    };
+
+    await subscriber.subscribe("booking.completed", handleCompleted);
+    await subscriber.subscribe("session.completed", handleCompleted);
   } catch (err) {
-    console.warn("[community-service][redis] Subscriber running in offline mode:", (err as Error).message);
+    console.warn(
+      "[community-service][redis] Subscriber running in offline mode:",
+      (err as Error).message
+    );
   }
 }
