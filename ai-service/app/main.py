@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from app.knowledge_base import (
     SPACE_KNOWLEDGE,
@@ -13,6 +13,7 @@ app = FastAPI(
     version="1.0.0",
     description="SOA AI Service providing Semantic Search, Film Recipe RAG, Photo Restoration & Dynamic Pricing",
 )
+
 
 class SemanticSearchRequest(BaseModel):
     query: str = Field(..., min_length=2)
@@ -33,14 +34,11 @@ class DynamicPricingRequest(BaseModel):
     occupancy_rate: float = Field(default=0.5, ge=0.0, le=1.0)
     equipment_count: int = Field(default=0, ge=0)
 
-class SemanticSearchRequest(BaseModel):
-    query: str
-    top_k: int = 5
-
 
 @app.get("/health")
 def health_check():
     return {
+        "status": "ok",
         "service": "ai-service",
         "framework": "FastAPI",
         "port": 8000,
@@ -48,11 +46,8 @@ def health_check():
         "capabilities": [
             "semantic-space-search",
             "film-recipe-rag",
-            "negative-restoration",
+            "photo-restoration",
             "dynamic-pricing",
-            "gear-compatibility",
-            "chemical-defect-diagnosis",
-            "demand-forecast",
         ],
     }
 
@@ -83,6 +78,7 @@ def semantic_search(payload: SemanticSearchRequest):
         "query": payload.query,
         "results": scored[: payload.top_k],
     }
+
 
 @app.post("/api/v1/ai/film-recipe-rag")
 def film_recipe_rag(payload: FilmRecipeRagRequest):
