@@ -13,6 +13,9 @@ import { AuthenticatedRequest, SpaceType } from "./types/catalog.types";
 import { PackageRepository } from "./repositories/package.repository";
 import { PackageService } from "./services/package.service";
 import { createPackageRouter } from "./routes/package.routes";
+import { BookingRepository } from "./repositories/booking.repository";
+import { BookingService } from "./services/booking.service";
+import { createBookingRouter } from "./routes/booking.routes";
 
 dotenv.config();
 
@@ -27,6 +30,8 @@ const catalogRepo = new CatalogRepository();
 const catalogService = new CatalogService(catalogRepo);
 const packageRepo = new PackageRepository();
 const packageService = new PackageService(packageRepo, catalogRepo);
+const bookingRepo = new BookingRepository();
+const bookingService = new BookingService(bookingRepo, catalogRepo, packageRepo);
 
 const uuidSchema = z.string().uuid("ID phải đúng định dạng UUID");
 
@@ -400,15 +405,10 @@ app.delete(
 );
 
 // ==================== 4. SERVICE PACKAGES (Composite Pattern - FPDP-14) ====================
-app.post("/api/v1/bookings", (req: Request, res: Response) => {
-  res.status(201).json({
-    service: "catalog-booking-service",
-    concurrencyControl: "PostgreSQL EXCLUDE USING gist (tstzrange)",
-    payload: req.body,
-  });
-});
-
 app.use("/api/v1/packages", createPackageRouter(packageService));
+
+// ==================== 5. ATOMIC BOOKINGS (GiST + State Pattern - FPDP-15) ====================
+app.use("/api/v1/bookings", createBookingRouter(bookingService));
 
 app.post("/api/v1/sessions/check-in", (_req: Request, res: Response) => {
   res.json({ service: "catalog-booking-service", status: "QR_CHECKIN_READY" });
@@ -418,14 +418,13 @@ app.post("/api/v1/payments/vnpay-create", (_req: Request, res: Response) => {
   res.json({ service: "catalog-booking-service", gateway: "VNPAY_SANDBOX_READY" });
 });
 
-packageRepo
-  .ensureTableExists()
+Promise.all([packageRepo.ensureTableExists(), bookingRepo.ensureTableExists()])
   .then(() => {
     app.listen(PORT, () => {
       console.log(`[catalog-booking-service] SOA Microservice listening on port ${PORT}`);
     });
   })
   .catch((err) => {
-    console.error("[catalog-booking-service] Failed to initialize package schema:", err);
+    console.error("[catalog-booking-service] Failed to initialize schemas:", err);
     process.exit(1);
   });
