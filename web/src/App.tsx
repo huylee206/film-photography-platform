@@ -9,6 +9,7 @@ import {
   CreativeSpaceDetail,
 } from "./services/catalogApi";
 import { BookingSection } from "./components/BookingSection";
+import { PaymentSessionPanel } from "./components/PaymentSessionPanel";
 
 const MICROSERVICES = [
   { name: "API Gateway (Nginx)", port: ":4000", status: "Active" },
@@ -411,6 +412,12 @@ export default function App() {
         consumables={consumables}
         reloadKey={reloadKey}
         onBookingChanged={triggerReload}
+      />
+      <PaymentSessionPanel
+        user={auth.user}
+        accessToken={auth.accessToken}
+        reloadKey={reloadKey}
+        onSessionChanged={triggerReload}
       />
     </div>
   );
