@@ -24,6 +24,11 @@ export interface IPaymentStrategy {
   readonly providerName: string;
   createPaymentUrl(ctx: PaymentBookingContext): string;
   verifyCallback(params: Record<string, string>): PaymentResult;
+  buildSandboxCallbackParams?(input: {
+    transactionRef: string;
+    amount: number;
+    responseCode?: string;
+  }): Record<string, string>;
 }
 
 /**
@@ -55,7 +60,6 @@ export class VNPayPaymentStrategy implements IPaymentStrategy {
   }
 
   private formatVNPayDate(date: Date): string {
-    // VNPay yêu cầu thời gian theo múi giờ Việt Nam (GMT+7) định dạng YYYYMMDDHHmmss
     const vnTime = new Date(date.getTime() + 7 * 60 * 60 * 1000);
     const pad = (n: number) => String(n).padStart(2, "0");
     return (
@@ -142,6 +146,25 @@ export class VNPayPaymentStrategy implements IPaymentStrategy {
       amount: Math.round(Number(params.vnp_Amount || 0) / 100),
       responseCode,
       rawParams: params,
+    };
+  }
+
+  buildSandboxCallbackParams(input: {
+    transactionRef: string;
+    amount: number;
+    responseCode?: string;
+  }): Record<string, string> {
+    const code = input.responseCode || "00";
+    const params: Record<string, string> = {
+      vnp_Amount: String(Math.round(input.amount) * 100),
+      vnp_ResponseCode: code,
+      vnp_TransactionStatus: code,
+      vnp_TxnRef: input.transactionRef,
+    };
+    const signData = this.buildSortedQuery(params);
+    return {
+      ...params,
+      vnp_SecureHash: this.signHmacSha512(signData),
     };
   }
 }

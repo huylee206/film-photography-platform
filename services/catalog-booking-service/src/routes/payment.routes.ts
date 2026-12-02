@@ -9,6 +9,11 @@ const createPaymentSchema = z.object({
   bookingId: z.string().uuid("bookingId phải đúng định dạng UUID"),
 });
 
+const simulateSandboxSchema = z.object({
+  transactionRef: z.string().min(4, "Thiếu mã giao dịch transactionRef"),
+  responseCode: z.string().max(4).optional(),
+});
+
 const uuidSchema = z.string().uuid("ID phải đúng định dạng UUID");
 
 function normalizeQueryParams(query: Request["query"]): Record<string, string> {
@@ -116,6 +121,38 @@ export function createPaymentRouter(paymentService: PaymentService): Router {
       try {
         const data = await paymentService.listByBooking(req.user!, idCheck.data);
         res.json({ data, total: data.length });
+      } catch (err) {
+        handlePaymentError(res, err);
+      }
+    }
+  );
+
+  // 5. Giả lập callback VNPay Sandbox có ký HMAC-SHA512 thật (phục vụ demo trên Web)
+  router.post(
+    "/vnpay-sandbox-simulate",
+    authenticateViaIdentityService,
+    async (req: AuthenticatedRequest, res: Response) => {
+      const parsed = simulateSandboxSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          message: "Dữ liệu giả lập VNPay không hợp lệ",
+          errors: parsed.error.flatten().fieldErrors,
+        });
+        return;
+      }
+      try {
+        const result = await paymentService.simulateSandboxCallback(
+          req.user!,
+          parsed.data.transactionRef,
+          parsed.data.responseCode || "00"
+        );
+        res.json({
+          message:
+            result.payment.status === "SUCCEEDED"
+              ? "VNPay Sandbox xác nhận thành công! Đơn đã CONFIRMED và tự động cấp mã QR"
+              : "VNPay Sandbox ghi nhận giao dịch thất bại",
+          data: result,
+        });
       } catch (err) {
         handlePaymentError(res, err);
       }

@@ -187,4 +187,36 @@ export class PaymentService {
     const rows = await this.paymentRepo.findByBookingId(bookingId);
     return rows.map((r) => this.formatPayment(r));
   }
+
+  async simulateSandboxCallback(
+    actor: AuthUserPayload,
+    transactionRef: string,
+    responseCode = "00"
+  ) {
+    const existing = await this.paymentRepo.findByTransactionRef(transactionRef);
+    if (!existing) {
+      throw new AppError(404, `Không tìm thấy giao dịch mã ${transactionRef}`);
+    }
+
+    const booking = await this.bookingRepo.findBookingById(existing.booking_id);
+    if (!booking) {
+      throw new AppError(404, "Không tìm thấy đơn đặt chỗ tương ứng với giao dịch này");
+    }
+
+    if (actor.role !== "ADMIN" && booking.customer_id !== actor.sub) {
+      throw new AppError(403, "Bạn chỉ có quyền xác nhận giao dịch của chính mình");
+    }
+
+    if (!this.paymentStrategy.buildSandboxCallbackParams) {
+      throw new AppError(400, "Cổng thanh toán hiện tại không hỗ trợ giả lập Sandbox");
+    }
+
+    const signedParams = this.paymentStrategy.buildSandboxCallbackParams({
+      transactionRef: existing.transaction_ref,
+      amount: Number(existing.amount),
+      responseCode,
+    });
+
+    return this.processCallback(signedParams);
+  }
 }
