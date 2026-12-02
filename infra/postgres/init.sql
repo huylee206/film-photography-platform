@@ -104,6 +104,16 @@ CREATE TABLE IF NOT EXISTS catalog_booking.service_packages (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS catalog_booking.service_package_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    package_id UUID NOT NULL REFERENCES catalog_booking.service_packages(id) ON DELETE CASCADE,
+    component_type VARCHAR(30) NOT NULL CHECK (component_type IN ('SPACE', 'EQUIPMENT', 'CONSUMABLE')),
+    component_id UUID NOT NULL,
+    quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (package_id, component_type, component_id)
+);
+
 -- Atomic Multi-Resource Booking with PostgreSQL GiST Exclusion Constraint
 CREATE TABLE IF NOT EXISTS catalog_booking.bookings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -132,6 +142,16 @@ CREATE TABLE IF NOT EXISTS catalog_booking.booking_equipment_items (
         equipment_id WITH =,
         time_slot WITH &&
     ) WHERE (is_active = TRUE)
+);
+
+CREATE TABLE IF NOT EXISTS catalog_booking.booking_consumable_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    booking_id UUID NOT NULL REFERENCES catalog_booking.bookings(id) ON DELETE CASCADE,
+    consumable_id UUID NOT NULL REFERENCES catalog_booking.consumable_materials(id),
+    quantity INT NOT NULL CHECK (quantity > 0),
+    unit_price NUMERIC(12, 2) NOT NULL CHECK (unit_price >= 0),
+    is_restored BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- Trigger function to automatically release reserved equipment when booking status becomes CANCELLED

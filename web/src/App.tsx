@@ -8,6 +8,7 @@ import {
   CreativeSpace,
   CreativeSpaceDetail,
 } from "./services/catalogApi";
+import { BookingSection } from "./components/BookingSection";
 
 const MICROSERVICES = [
   { name: "API Gateway (Nginx)", port: ":4000", status: "Active" },
@@ -403,6 +404,14 @@ export default function App() {
           </div>
         )}
       </section>
+      <BookingSection
+        user={auth.user}
+        accessToken={auth.accessToken}
+        spaces={spaces}
+        consumables={consumables}
+        reloadKey={reloadKey}
+        onBookingChanged={triggerReload}
+      />
     </div>
   );
 }
