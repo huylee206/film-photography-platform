@@ -1,125 +1,169 @@
-<mxfile host="app.diagrams.net" modified="2026-11-26T15:00:00.000Z" agent="FilmPlatform-SOA" version="24.0.0">
-  <diagram id="soa-microservices-arch" name="SOA Microservices Architecture">
-    <mxGraphModel dx="1420" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="860" math="0" shadow="0">
+<mxfile host="Electron" agent="FilmPlatform-SOA">
+  <diagram id="soa-microservices-arch" name="SOA Microservices Architecture (v1.0.0)">
+    <mxGraphModel dx="2054" dy="1201" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1040" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <!-- Title Banner -->
-        <mxCell id="title_box" value="FILM PHOTOGRAPHY PLATFORM — SERVICE-ORIENTED ARCHITECTURE (SOA) &amp; MICROSERVICES" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0f172a;strokeColor=#334155;fontColor=#f8fafc;fontSize=15;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="20" width="1260" height="44" as="geometry" />
+        <mxCell id="title_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f172a;strokeColor=#334155;fontColor=#f8fafc;fontSize=15;" value="&lt;b&gt;FILM PHOTOGRAPHY PLATFORM (v1.0.0) — SERVICE-ORIENTED ARCHITECTURE (SOA) &amp;amp; MICROSERVICES&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#cbd5e1;&quot;&gt;8 Docker Containers • Nginx API Gateway • Polyglot Services (Node.js TS + Python FastAPI) • Database-per-Schema • Redis Event Bus&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="1460" x="30" y="20" as="geometry" />
         </mxCell>
-
-        <!-- Client Layer -->
-        <mxCell id="client_web" value="Web Client (React 18 + Vite)&#xa;Port :5173 | 4 Roles SPA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="250" y="90" width="260" height="56" as="geometry" />
+        <mxCell id="client_users" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=1.5;fontSize=12;fontColor=#1e3a8a;" value="&lt;b&gt;Web Browser — 4 RBAC Roles&lt;/b&gt;&lt;br&gt;CUSTOMER • PROVIDER • EXPERT • ADMIN" vertex="1">
+          <mxGeometry height="58" width="320" x="80" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="client_mobile" value="Mobile App (Flutter)&#xa;QR Check-in &amp; Photographer App" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="690" y="90" width="260" height="56" as="geometry" />
+        <mxCell id="client_qa" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;strokeWidth=1.5;fontSize=12;fontColor=#1e3a8a;" value="&lt;b&gt;API &amp;amp; QA Clients&lt;/b&gt;&lt;br&gt;OpenAPI 3.0.3 / Swagger • Stress-Test (20 Concurrent Reqs)" vertex="1">
+          <mxGeometry height="58" width="420" x="760" y="100" as="geometry" />
         </mxCell>
-
-        <!-- API Gateway -->
-        <mxCell id="gateway" value="Nginx API Gateway (:4000) — Single Entry Point&#xa;Reverse Proxy (/api/v1/*) | Centralized CORS | Header Traceability" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="250" y="200" width="700" height="64" as="geometry" />
+        <mxCell id="docker_net" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;strokeDashArray=8 4;fontSize=13;fontColor=#0f172a;" value="&lt;b&gt;Docker Compose Network: film-soa-net (8 Containers)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="700" width="1460" x="30" y="190" as="geometry" />
         </mxCell>
-
-        <!-- Arrows: Clients -> Gateway -->
-        <mxCell id="e_web_gw" value="HTTPS / REST JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="client_web" target="gateway">
+        <mxCell id="c_web" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;strokeWidth=1.5;fontSize=12;fontColor=#1e3a8a;" value="&lt;b&gt;[1] Web Frontend (:5173)&lt;/b&gt;&lt;br&gt;React 18 + Vite + TypeScript&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;5 Tabs SPA • Font Be Vietnam Pro (UTF-8)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="320" x="80" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="c_gateway" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontSize=12;fontColor=#78350f;" value="&lt;b&gt;[2] Nginx API Gateway (:4000 → :80) — Single Entry Point&lt;/b&gt;&lt;br&gt;Reverse Proxy (/api/v1/*) • Centralized CORS • Health Check (/health) • Header Traceability" vertex="1">
+          <mxGeometry height="72" width="950" x="470" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="e_usr_web" edge="1" parent="1" source="client_users" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;" target="c_web" value="HTTP :5173">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_mob_gw" value="HTTPS / REST JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#334155;" edge="1" parent="1" source="client_mobile" target="gateway">
+        <mxCell id="e_qa_gw" edge="1" parent="1" source="client_qa" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;" target="c_gateway" value="REST JSON (:4000)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Docker Network Container -->
-        <mxCell id="docker_net" value="Docker Compose Network: film-soa-net (8 Containers)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f8fafc;strokeColor=#94a3b8;strokeDashArray=6 4;fontStyle=1;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
-          <mxGeometry x="40" y="300" width="1260" height="520" as="geometry" />
-        </mxCell>
-
-        <!-- 4 Microservices -->
-        <mxCell id="svc_identity" value="Identity Service (:4001)&#xa;Node.js + Express + TypeScript&#xa;• JWT &amp; Google OAuth2&#xa;• 4-Role RBAC &amp; Token Verify" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="70" y="370" width="250" height="96" as="geometry" />
-        </mxCell>
-
-        <mxCell id="svc_catalog" value="Catalog &amp; Booking Service (:4002)&#xa;Node.js + Express + TypeScript&#xa;• Spaces, Equipment, Packages&#xa;• GiST Atomic Booking, QR, VNPay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="370" y="370" width="270" height="96" as="geometry" />
-        </mxCell>
-
-        <mxCell id="svc_community" value="Community Service (:4003)&#xa;Node.js + Express + TypeScript&#xa;• Posts, Expert Articles, Reviews&#xa;• Workshops &amp; Revenue Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="690" y="370" width="260" height="96" as="geometry" />
-        </mxCell>
-
-        <mxCell id="svc_ai" value="AI Microservice (:8000)&#xa;Python FastAPI + pgvector&#xa;• Semantic Search &amp; Film RAG&#xa;• Restoration &amp; Dynamic Pricing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1000" y="370" width="260" height="96" as="geometry" />
-        </mxCell>
-
-        <!-- Arrows: Gateway -> 4 Microservices -->
-        <mxCell id="e_gw_id" value="/auth, /users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;" edge="1" parent="1" source="gateway" target="svc_identity">
+        <mxCell id="e_web_gw" edge="1" parent="1" source="c_web" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#d97706;fontSize=11;fontStyle=1;labelBackgroundColor=#f8fafc;" target="c_gateway" value="REST / JWT">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_gw_cat" value="/spaces, /bookings, /payments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;" edge="1" parent="1" source="gateway" target="svc_catalog">
+        <mxCell id="svc_identity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontColor=#14532d;align=left;spacingLeft=12;" value="&lt;b&gt;[3] Identity Service (:4001)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Node.js + Express + TypeScript&lt;/i&gt;&lt;br&gt;• JWT Access/Refresh &amp;amp; Google OAuth2&lt;br&gt;• 4-Role RBAC Guard&lt;br&gt;• POST /internal/verify-token" vertex="1">
+          <mxGeometry height="115" width="290" x="80" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="svc_catalog" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontColor=#14532d;align=left;spacingLeft=12;" value="&lt;b&gt;[4] Catalog &amp;amp; Booking Service (:4002)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Node.js + Express + TypeScript&lt;/i&gt;&lt;br&gt;• Spaces, Equipment, Consumables, Packages&lt;br&gt;• GiST + Advisory Lock Atomic Booking&lt;br&gt;• VNPay (HMAC-SHA512) &amp;amp; QR Check-in/out" vertex="1">
+          <mxGeometry height="115" width="290" x="430" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="svc_community" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontColor=#14532d;align=left;spacingLeft=12;" value="&lt;b&gt;[5] Community Service (:4003)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Node.js + Express + TypeScript&lt;/i&gt;&lt;br&gt;• Film Posts, Expert Articles &amp;amp; Reviews&lt;br&gt;• Workshops &amp;amp; Provider Revenue Dashboard&lt;br&gt;• Redis Event Subscriber" vertex="1">
+          <mxGeometry height="115" width="290" x="780" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="svc_ai" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#7c3aed;strokeWidth=1.5;fontSize=11;fontColor=#4c1d95;align=left;spacingLeft=12;" value="&lt;b&gt;[6] AI Microservice (:8000)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Python FastAPI + Uvicorn + pgvector&lt;/i&gt;&lt;br&gt;• Vietnamese Semantic Space Search&lt;br&gt;• Film Recipe RAG (Push/Pull Stops)&lt;br&gt;• Dynamic Pricing &amp;amp; Swagger (/docs)" vertex="1">
+          <mxGeometry height="115" width="290" x="1130" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_id" edge="1" parent="1" source="c_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;fontSize=11;fontStyle=1;exitX=0.12;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="svc_identity" value="/auth, /users">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="584" y="330" />
+              <mxPoint x="225" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gw_cat" edge="1" parent="1" source="c_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;fontSize=11;fontStyle=1;exitX=0.28;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="svc_catalog" value="/spaces, /packages, /bookings, /payments, /sessions">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="736" y="348" />
+              <mxPoint x="575" y="348" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gw_com" edge="1" parent="1" source="c_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;fontSize=11;fontStyle=1;exitX=0.58;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="svc_community" value="/community, /reviews, /workshops, /dashboard">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1021" y="348" />
+              <mxPoint x="925" y="348" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gw_ai" edge="1" parent="1" source="c_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#7c3aed;fontSize=11;fontStyle=1;exitX=0.84;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="svc_ai" value="/api/v1/ai/*">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1268" y="330" />
+              <mxPoint x="1275" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_soa_cat_id" edge="1" parent="1" source="svc_catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b45309;fontSize=11;fontStyle=1;exitX=0.25;exitY=1;entryX=0.82;entryY=1;labelBackgroundColor=#f8fafc;" target="svc_identity" value="SOA Sync: POST /internal/verify-token (x-internal-key)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="503" y="538" />
+              <mxPoint x="318" y="538" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_soa_com_id" edge="1" parent="1" source="svc_community" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b45309;exitX=0.2;exitY=1;entryX=0.82;entryY=1;" target="svc_identity" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="838" y="538" />
+              <mxPoint x="318" y="538" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pg_container" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fillColor=#fff1f2;strokeColor=#e11d48;strokeWidth=1.5;fontSize=12;fontColor=#881337;" value="&lt;b&gt;[7] PostgreSQL 16 + btree_gist + pgvector (:5432)&lt;/b&gt; — 1 Container, 4 Isolated Logical Schemas (Database-per-Schema)" vertex="1">
+          <mxGeometry height="175" width="1340" x="80" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="db_identity" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#ffe4e6;strokeColor=#be123c;fontSize=11;fontColor=#881337;" value="&lt;b&gt;Schema: identity.*&lt;/b&gt;&lt;br&gt;users, refresh_tokens" vertex="1">
+          <mxGeometry height="106" width="240" x="105" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="db_catalog" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#ffe4e6;strokeColor=#be123c;fontSize=11;fontColor=#881337;" value="&lt;b&gt;Schema: catalog_booking.*&lt;/b&gt;&lt;br&gt;spaces, equipment, consumables,&lt;br&gt;packages, bookings (GiST),&lt;br&gt;payments, service_sessions" vertex="1">
+          <mxGeometry height="106" width="240" x="455" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="db_community" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#ffe4e6;strokeColor=#be123c;fontSize=11;fontColor=#881337;" value="&lt;b&gt;Schema: community.*&lt;/b&gt;&lt;br&gt;posts, reviews, workshops,&lt;br&gt;notifications, revenue_ledger" vertex="1">
+          <mxGeometry height="106" width="240" x="805" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="db_ai" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#ffe4e6;strokeColor=#be123c;fontSize=11;fontColor=#881337;" value="&lt;b&gt;Schema: ai_vectors.*&lt;/b&gt;&lt;br&gt;space_embeddings&lt;br&gt;vector(1536) Cosine Index" vertex="1">
+          <mxGeometry height="106" width="240" x="1155" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="e_id_db" edge="1" parent="1" source="svc_identity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.8;strokeColor=#be123c;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="db_identity" value="SQL">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_gw_com" value="/community, /workshops, /dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#2563eb;" edge="1" parent="1" source="gateway" target="svc_community">
+        <mxCell id="e_cat_db" edge="1" parent="1" source="svc_catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.8;strokeColor=#be123c;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="db_catalog" value="SQL + GiST &amp;amp; Advisory Lock">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_gw_ai" value="/api/v1/ai/*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=2;strokeColor=#7c3aed;" edge="1" parent="1" source="gateway" target="svc_ai">
+        <mxCell id="e_com_db" edge="1" parent="1" source="svc_community" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.8;strokeColor=#be123c;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="db_community" value="SQL">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Inter-service SOA Contract Arrow -->
-        <mxCell id="e_soa_verify" value="SOA Sync: POST /internal/verify-token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b45309;" edge="1" parent="1" source="svc_catalog" target="svc_identity">
+        <mxCell id="e_ai_db" edge="1" parent="1" source="svc_ai" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.8;strokeColor=#be123c;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" target="db_ai" value="pgvector Cosine Search">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- Data & Event Infrastructure Layer -->
-        <mxCell id="db_identity" value="PostgreSQL 16&#xa;Schema: identity.*" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="105" y="560" width="180" height="80" as="geometry" />
+        <mxCell id="c_redis" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffedd5;strokeColor=#ea580c;strokeWidth=2;fontSize=12;fontColor=#7c2d12;" value="&lt;b&gt;[8] Redis 7 Alpine (:6379) — Cache &amp;amp; Async Event Bus (Pub/Sub)&lt;/b&gt;&lt;br&gt;Catalog Cache (/spaces) • Channels: booking.confirmed, session.completed" vertex="1">
+          <mxGeometry height="72" width="490" x="690" y="795" as="geometry" />
         </mxCell>
-
-        <mxCell id="db_catalog" value="PostgreSQL 16 + btree_gist&#xa;Schema: catalog_booking.*" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="405" y="560" width="200" height="80" as="geometry" />
+        <mxCell id="e_cat_redis" edge="1" parent="1" source="svc_catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.8;strokeColor=#ea580c;fontSize=11;fontStyle=1;exitX=0.92;exitY=1;entryX=0.12;entryY=0;labelBackgroundColor=#f8fafc;" target="c_redis" value="Cache &amp;amp; Publish">
+          <mxGeometry relative="1" x="-0.3977" as="geometry">
+            <Array as="points">
+              <mxPoint x="696.8" y="555" />
+              <mxPoint x="748.8" y="555" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-
-        <mxCell id="db_community" value="PostgreSQL 16&#xa;Schema: community.*" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="730" y="560" width="180" height="80" as="geometry" />
+        <mxCell id="e_com_redis" edge="1" parent="1" source="c_redis" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.8;strokeColor=#ea580c;fontSize=11;fontStyle=1;exitX=0.84;exitY=0;entryX=0.92;entryY=1;labelBackgroundColor=#f8fafc;" target="svc_community" value="Subscribe Events">
+          <mxGeometry relative="1" x="0.4" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="795" />
+              <mxPoint x="1100" y="555" />
+              <mxPoint x="1047" y="555" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-
-        <mxCell id="db_ai" value="PostgreSQL 16 + pgvector&#xa;Schema: ai_vectors.*" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="1030" y="560" width="200" height="80" as="geometry" />
+        <mxCell id="ext_oauth" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#1e293b;" value="&lt;b&gt;Google OAuth 2.0&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;External Identity Provider&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="260" x="80" y="930" as="geometry" />
         </mxCell>
-
-        <!-- Arrows: Services -> Isolated Schemas -->
-        <mxCell id="e_id_db" value="SQL (identity)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b85450;" edge="1" parent="1" source="svc_identity" target="db_identity">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="ext_vnpay" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#1e293b;" value="&lt;b&gt;VNPay Sandbox Gateway&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;External Payment Provider (HMAC-SHA512)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="320" x="400" y="930" as="geometry" />
         </mxCell>
-        <mxCell id="e_cat_db" value="SQL + GiST Lock" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b85450;" edge="1" parent="1" source="svc_catalog" target="db_catalog">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e_id_oauth" edge="1" parent="1" source="svc_identity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=classic;endFill=1;startFill=1;strokeWidth=1.5;strokeColor=#475569;fontSize=11;exitX=0;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=#ffffff;" target="ext_oauth" value="OAuth2 Flow">
+          <mxGeometry relative="1" x="-0.15" as="geometry">
+            <Array as="points">
+              <mxPoint x="52" y="438" />
+              <mxPoint x="52" y="965" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e_com_db" value="SQL (community)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b85450;" edge="1" parent="1" source="svc_community" target="db_community">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e_cat_vnpay" edge="1" parent="1" source="svc_catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=classic;endFill=1;startFill=1;strokeWidth=1.5;strokeColor=#475569;fontSize=11;exitX=0.08;exitY=1;entryX=0.18;entryY=0;labelBackgroundColor=#f8fafc;" target="ext_vnpay" value="Payment URL / IPN">
+          <mxGeometry relative="1" x="0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="453" y="555" />
+              <mxPoint x="400" y="555" />
+              <mxPoint x="400" y="908" />
+              <mxPoint x="458" y="908" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e_ai_db" value="Vector Cosine Search" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#b85450;" edge="1" parent="1" source="svc_ai" target="db_ai">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- Redis Event Bus & External VNPay -->
-        <mxCell id="redis_bus" value="Redis 7 (:6379) — Distributed Cache &amp; SOA Event Bus (Pub/Sub: booking.confirmed, payment.succeeded)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="105" y="710" width="760" height="60" as="geometry" />
-        </mxCell>
-
-        <mxCell id="vnpay_ext" value="VNPay Sandbox Gateway&#xa;(External Payment Provider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="960" y="710" width="270" height="60" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_cat_redis" value="Publish Event" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#d79b00;" edge="1" parent="1" source="svc_catalog" target="redis_bus">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_com_redis" value="Subscribe Event" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=classic;endFill=1;strokeWidth=1.5;strokeColor=#d79b00;" edge="1" parent="1" source="redis_bus" target="svc_community">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_cat_vnpay" value="IPN / Return URL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=classic;endFill=1;startFill=1;strokeWidth=1.5;strokeColor=#475569;" edge="1" parent="1" source="svc_catalog" target="vnpay_ext">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Chú thích luồng giao tiếp:&lt;/b&gt;   &lt;font color=&quot;#2563eb&quot;&gt;━━▶&lt;/font&gt; HTTP REST / Gateway   |   &lt;font color=&quot;#b45309&quot;&gt;╌╌▶&lt;/font&gt; SOA Sync Verify   |   &lt;font color=&quot;#ea580c&quot;&gt;╌╌▶&lt;/font&gt; Redis Async Pub/Sub   |   &lt;font color=&quot;#be123c&quot;&gt;━━▶&lt;/font&gt; Isolated Schema SQL" vertex="1">
+          <mxGeometry height="54" width="710" x="780" y="938" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
