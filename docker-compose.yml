@@ -1,102 +1,178 @@
 services:
-  # 1. Cổng vào duy nhất (API Gateway)
-  api-gateway:
-    image: nginx:alpine
-    container_name: fpdp-api-gateway
-    ports:
-      - "${GATEWAY_PORT:-8080}:80"
-    volumes:
-      - ./api-gateway/nginx.conf:/etc/nginx/nginx.conf:ro
-    networks:
-      - fpdp-network
-    restart: unless-stopped
-
-  # 2. Hệ quản trị CSDL (Chứa 4 DB độc lập cho các Microservices)
   postgres:
-    image: postgres:16-alpine
-    container_name: fpdp-postgres
+    image: pgvector/pgvector:pg16
+    container_name: film-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fpdp_admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fpdp_secret_password}
+      POSTGRES_USER: ${POSTGRES_USER:-film_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-film_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-film_platform}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db-init/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fpdp_admin}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-film_admin} -d ${POSTGRES_DB:-film_platform}"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - fpdp-network
-    restart: unless-stopped
+      - film-soa-net
 
-  # 3. Bộ nhớ đệm & Khóa tài nguyên chống trùng lịch (Core Flow 3)
   redis:
     image: redis:7-alpine
-    container_name: fpdp-redis
+    container_name: film-redis
+    restart: unless-stopped
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - fpdp-network
+      - film-soa-net
+
+  identity-service:
+    build:
+      context: ./services/identity-service
+      dockerfile: Dockerfile
+    container_name: film-identity-service
     restart: unless-stopped
+    env_file:
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
+    environment:
+      PORT: 4001
+      SERVICE_NAME: identity-service
+      DATABASE_URL: postgresql://${POSTGRES_USER:-film_admin}:${POSTGRES_PASSWORD:-film_secret_2026}@postgres:5432/${POSTGRES_DB:-film_platform}?schema=identity
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - film-soa-net
 
-  # =====================================================================
-  # KHUNG 5 MICROSERVICES (Sẽ bỏ chú thích dần khi từng Service có Dockerfile)
-  # =====================================================================
-  # identity-service:
-  #   build: ./services/identity-service
-  #   container_name: fpdp-identity-service
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   networks:
-  #     - fpdp-network
+  catalog-booking-service:
+    build:
+      context: ./services/catalog-booking-service
+      dockerfile: Dockerfile
+    container_name: film-catalog-booking-service
+    restart: unless-stopped
+    env_file:
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
+    environment:
+      PORT: 4002
+      SERVICE_NAME: catalog-booking-service
+      DATABASE_URL: postgresql://${POSTGRES_USER:-film_admin}:${POSTGRES_PASSWORD:-film_secret_2026}@postgres:5432/${POSTGRES_DB:-film_platform}?schema=catalog_booking
+      REDIS_URL: redis://redis:6379
+      IDENTITY_SERVICE_URL: http://identity-service:4001
+    ports:
+      - "4002:4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      identity-service:
+        condition: service_started
+    networks:
+      - film-soa-net
 
-  # catalog-resource-service:
-  #   build: ./services/catalog-resource-service
-  #   container_name: fpdp-catalog-service
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   networks:
-  #     - fpdp-network
+  community-service:
+    build:
+      context: ./services/community-service
+      dockerfile: Dockerfile
+    container_name: film-community-service
+    restart: unless-stopped
+    env_file:
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
+    environment:
+      PORT: 4003
+      SERVICE_NAME: community-service
+      DATABASE_URL: postgresql://${POSTGRES_USER:-film_admin}:${POSTGRES_PASSWORD:-film_secret_2026}@postgres:5432/${POSTGRES_DB:-film_platform}?schema=community
+      REDIS_URL: redis://redis:6379
+      IDENTITY_SERVICE_URL: http://identity-service:4001
+    ports:
+      - "4003:4003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - film-soa-net
 
-  # booking-session-service:
-  #   build: ./services/booking-session-service
-  #   container_name: fpdp-booking-service
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - fpdp-network
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: film-ai-service
+    restart: unless-stopped
+    env_file:
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
+    environment:
+      PORT: 8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-film_admin}:${POSTGRES_PASSWORD:-film_secret_2026}@postgres:5432/${POSTGRES_DB:-film_platform}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - film-soa-net
 
-  # community-service:
-  #   build: ./services/community-service
-  #   container_name: fpdp-community-service
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   networks:
-  #     - fpdp-network
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: film-api-gateway
+    restart: unless-stopped
+    ports:
+      - "4000:80"
+    depends_on:
+      - identity-service
+      - catalog-booking-service
+      - community-service
+      - ai-service
+    networks:
+      - film-soa-net
 
-  # ai-assistant-service:
-  #   build: ./services/ai-assistant-service
-  #   container_name: fpdp-ai-service
-  #   networks:
-  #     - fpdp-network
-
-networks:
-  fpdp-network:
-    driver: bridge
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: film-web
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://localhost:4000/api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    networks:
+      - film-soa-net
 
 volumes:
   postgres_data:
+
+networks:
+  film-soa-net:
+    driver: bridge

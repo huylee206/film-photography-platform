@@ -1,0 +1,263 @@
+openapi: 3.0.3
+info:
+  title: Film Photography Platform - SOA API Gateway Specification
+  version: 1.0.0
+  description: >
+    Đặc tả REST API chính thức phiên bản v1.0.0 của hệ sinh thái đặt phòng tối (Darkroom),
+    studio phim chuyên dụng, cộng đồng nhiếp ảnh phim và trợ lý AI đi qua Nginx API Gateway (:4000).
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Nginx API Gateway (Local Docker Compose)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /auth/register:
+    post:
+      tags: [Identity Service (:4001)]
+      summary: Đăng ký tài khoản mới (CUSTOMER, PROVIDER, EXPERT)
+      responses:
+        '201':
+          description: Tạo tài khoản thành công
+        '409':
+          description: Email đã tồn tại
+
+  /auth/login:
+    post:
+      tags: [Identity Service (:4001)]
+      summary: Đăng nhập nhận cặp JWT Access & Refresh Token
+      responses:
+        '200':
+          description: Đăng nhập thành công
+        '401':
+          description: Sai thông tin đăng nhập
+
+  /spaces:
+    get:
+      tags: [Catalog & Booking Service (:4002)]
+      summary: Danh sách và lọc không gian sáng tạo (DARKROOM, ANALOG_STUDIO, HYBRID_LAB)
+      responses:
+        '200':
+          description: Trả về danh sách không gian
+    post:
+      tags: [Catalog & Booking Service (:4002)]
+      summary: Tạo không gian sáng tạo mới (PROVIDER, ADMIN)
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Tạo không gian thành công
+
+  /consumables:
+    get:
+      tags: [Catalog & Booking Service (:4002)]
+      summary: Danh sách vật tư tiêu hao (thuốc tráng, giấy rọi, hóa chất)
+      responses:
+        '200':
+          description: Trả về danh sách vật tư
+
+  /bookings:
+    post:
+      tags: [Catalog & Booking Service (:4002)]
+      summary: Đặt chỗ nguyên tử kết hợp không gian & thiết bị (PostgreSQL GiST Lock)
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Đặt chỗ thành công
+        '409':
+          description: Trùng khung giờ với đơn đặt chỗ khác (GiST Exclusion Constraint)
+
+  /bookings/{id}/cancel:
+    post:
+      tags: [Catalog & Booking Service (:4002)]
+      summary: Hủy đơn đặt chỗ và giải phóng tài nguyên/thiết bị
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Hủy đơn thành công và nhả khóa khung giờ
+
+  /community/posts:
+    get:
+      tags: [Community Service (:4003)]
+      summary: Danh sách bài viết cộng đồng và bài chuyên gia (EXPERT)
+      parameters:
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: expertOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Danh sách bài viết
+    post:
+      tags: [Community Service (:4003)]
+      summary: Tạo bài viết cộng đồng hoặc bài chuyên gia
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Đăng bài thành công
+        '403':
+          description: Không đủ quyền đăng bài EXPERT
+
+  /community/posts/{id}:
+    put:
+      tags: [Community Service (:4003)]
+      summary: Cập nhật bài viết của chính tác giả hoặc ADMIN
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Cập nhật thành công
+    delete:
+      tags: [Community Service (:4003)]
+      summary: Xóa bài viết
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Đã xóa bài viết
+
+  /workshops:
+    get:
+      tags: [Community Service (:4003)]
+      summary: Danh sách Workshop nhiếp ảnh phim
+      responses:
+        '200':
+          description: Danh sách workshop kèm số người đã đăng ký
+    post:
+      tags: [Community Service (:4003)]
+      summary: Tạo Workshop mới (chỉ EXPERT, ADMIN)
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Tạo workshop thành công
+
+  /workshops/{id}/register:
+    post:
+      tags: [Community Service (:4003)]
+      summary: Đăng ký tham gia Workshop
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Đăng ký thành công
+        '409':
+          description: Đã đăng ký trước đó hoặc hết chỗ
+
+  /reviews:
+    get:
+      tags: [Community Service (:4003)]
+      summary: Danh sách đánh giá sao theo không gian
+      parameters:
+        - name: spaceId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Danh sách đánh giá
+    post:
+      tags: [Community Service (:4003)]
+      summary: Gửi đánh giá trải nghiệm (mỗi booking tối đa 1 đánh giá)
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Gửi đánh giá thành công
+        '409':
+          description: Booking này đã được đánh giá
+
+  /notifications:
+    get:
+      tags: [Community Service (:4003)]
+      summary: Danh sách thông báo sự kiện (đồng bộ qua Redis Pub/Sub Subscriber)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Danh sách thông báo của người dùng hiện tại
+
+  /dashboard/summary:
+    get:
+      tags: [Community Service (:4003)]
+      summary: Số liệu tổng hợp doanh thu, lượt đặt, điểm đánh giá (PROVIDER, ADMIN)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Thống kê tổng hợp
+
+  /dashboard/revenue-chart:
+    get:
+      tags: [Community Service (:4003)]
+      summary: Dữ liệu biểu đồ doanh thu theo từng tháng (PROVIDER, ADMIN)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Chuỗi dữ liệu doanh thu theo tháng
+
+  /ai/semantic-search:
+    post:
+      tags: [AI Microservice (:8000)]
+      summary: Tìm kiếm phòng tối/studio bằng ngữ nghĩa tiếng Việt (pgvector Cosine Similarity)
+      responses:
+        '200':
+          description: Danh sách không gian xếp hạng theo độ tương đồng ngữ nghĩa
+
+  /ai/film-recipe-rag:
+    post:
+      tags: [AI Microservice (:8000)]
+      summary: Tra cứu công thức tráng phim chuẩn hóa theo loại phim, thuốc tráng và Push/Pull stop
+      responses:
+        '200':
+          description: Quy trình tráng phim từng bước kèm mẹo chuyên gia
+
+  /ai/dynamic-pricing:
+    post:
+      tags: [AI Microservice (:8000)]
+      summary: Tính giá thuê giờ động theo khung giờ cao điểm, cuối tuần và tỷ lệ lấp đầy
+      responses:
+        '200':
+          description: Bảng giá thuê động và các hệ số áp dụng
