@@ -202,7 +202,7 @@ export function PaymentSessionPanel({
       >
         <div style={{ marginBottom: 14 }}>
           <strong style={{ fontSize: 17, color: "#38bdf8" }}>
-            Thanh toán VNPay Sandbox — Strategy Pattern (FPDP-17 / FPDP-19)
+            Thanh toán VNPay Sandbox — Strategy Pattern
           </strong>
           <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 2 }}>
             Ký HMAC-SHA512 → Đổi đơn sang `CONFIRMED` → Tự động cấp mã QR & phát sự kiện lên Redis

@@ -234,7 +234,7 @@ export function AuthPanel({ onAuthChange }: AuthPanelProps) {
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
         <div>
-          <strong style={{ fontSize: 16 }}>Xác thực tài khoản & Phân quyền (FPDP-11)</strong>
+          <strong style={{ fontSize: 16 }}>Xác thực tài khoản & Phân quyền</strong>
           <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 2 }}>
             Đăng nhập vai trò `PROVIDER` để mở bảng quản lý Không gian, Thiết bị & Vật tư
           </div>
