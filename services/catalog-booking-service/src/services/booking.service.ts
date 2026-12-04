@@ -248,7 +248,7 @@ export class BookingService {
         throw new AppError(409, err.message);
       }
       const pgErr = err as { code?: string; constraint?: string };
-      if (pgErr?.code === "23P01") {
+      if (pgErr?.code === "23P01" || pgErr?.code === "40P01") {
         const isEquipmentConflict = pgErr.constraint?.includes("equipment");
         throw new AppError(
           409,

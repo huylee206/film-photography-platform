@@ -73,6 +73,12 @@ export class BookingRepository {
     try {
       await client.query("BEGIN");
 
+      // 0. Tuần tự hóa các giao dịch tranh chấp CÙNG 1 phòng để triệt deadlock 40P01 trên chỉ mục GiST
+      // (Khóa tự động giải phóng ngay khi COMMIT hoặc ROLLBACK; các phòng khác nhau vẫn chạy song song)
+      await client.query("SELECT pg_advisory_xact_lock(1, hashtext($1))", [
+        params.spaceId,
+      ]);
+
       // 1. Khóa phòng bằng ràng buộc EXCLUDE USING gist trên catalog_booking.bookings
       const bookingRes = await client.query<BookingRecord>(
         `INSERT INTO catalog_booking.bookings (

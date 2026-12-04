@@ -74,7 +74,7 @@ paths:
           description: Trùng khung giờ với đơn đặt chỗ khác (GiST Exclusion Constraint)
 
   /bookings/{id}/cancel:
-    patch:
+    post:
       tags: [Catalog & Booking Service (:4002)]
       summary: Hủy đơn đặt chỗ và giải phóng tài nguyên/thiết bị
       security:

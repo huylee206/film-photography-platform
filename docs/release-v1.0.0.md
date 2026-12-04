@@ -14,7 +14,7 @@
 - **Kỳ vọng đạt chuẩn:**
   - Duy nhất **1 request** trả về `201 Created`.
   - **19 request** còn lại bị ràng buộc `EXCLUDE USING gist` chặn và trả về `409 Conflict`.
-  - Hủy đơn thắng cuộc qua `PATCH /api/v1/bookings/:id/cancel` giải phóng tài nguyên cho lượt đặt mới.
+  - Hủy đơn thắng cuộc qua `POST /api/v1/bookings/:id/cancel` giải phóng tài nguyên cho lượt đặt mới.
 
 ## 3. Tài liệu API chuẩn hóa
 - Đặc tả OpenAPI 3.0.3 đầy đủ cho 4 microservices tại `docs/api/openapi.yaml`.

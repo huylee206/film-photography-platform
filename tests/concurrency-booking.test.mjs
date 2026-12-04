@@ -79,7 +79,7 @@ async function runConcurrencyBookingTest() {
     if (winningBookingId && TEST_JWT_TOKEN) {
       const cancelRes = await fetch(
         `${GATEWAY_URL}/bookings/${winningBookingId}/cancel`,
-        { method: "PATCH", headers }
+        { method: "POST", headers }
       ).catch(() => null);
       console.log(
         `Kiểm thử hủy đơn giải phóng tài nguyên (Booking ${winningBookingId}): HTTP ${
